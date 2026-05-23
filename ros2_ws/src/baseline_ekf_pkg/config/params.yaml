@@ -1,0 +1,111 @@
+# ============================================================
+# Baseline EKF Parameters  TurtleBot4
+# All tunable values in one place. Nothing hardcoded in nodes.
+#
+# CHANGES 2026-04-06:
+#   - alpha1, alpha4: 0.01  0.10  (prevent Q collapse)
+#   - Added q_min_pos, q_min_th    (Q_min floor, new parameters)
+#   - Fixed imu_alpha  alpha_cf   (was never being read by node)
+#   - Added sigma_gyro_sq, R_lidar_xy, R_lidar_th, P0_pos, P0_th
+#     (these were hardcoded defaults in node; now explicitly set here)
+# ============================================================
+
+baseline_ekf_node:
+  ros__parameters:
+    # --- Robot geometry (MEASURE on your specific unit) ---
+    wheel_radius: 0.036          # m  Create 3 nominal, calibrate
+    wheel_separation: 0.233      # m  Create 3 nominal, calibrate
+
+    # --- Initial pose ---
+    x0: 0.0
+    y0: 0.0
+    theta0: 0.0
+
+    # --- Initial covariance ---
+    P0_pos: 0.01     # m^2   x and y initial variance (was P0_x / P0_y)
+    P0_th:  0.01     # rad^2  heading initial variance (was P0_theta)
+
+    # --- Process noise (velocity-scaled, Thrun Ch.5.4) ---
+    # FIX 2026-04-06: alpha1 and alpha4 increased 10x from 0.01 to 0.10.
+    # Original values caused Q0 during slow motion  P collapsed  NEES=189,000.
+    # Larger values ensure Q stays meaningful at all velocities.
+    # Tuning guide: run lemniscate, check NEES median.
+    #   NEES median >> 100: increase alphas another 10x.
+    #   NEES median < 1:    decrease alphas by 2x.
+    alpha1: 0.10    # v noise from v         (was 0.01)
+    alpha2: 0.005   # v noise from omega     (unchanged)
+    alpha3: 0.005   # omega noise from v     (unchanged)
+    alpha4: 0.10    # omega noise from omega (was 0.01)
+
+    # --- Minimum process noise floor ---
+    # FIX 2026-04-06: Added Q_min floor. When v=0, velocity-scaled Q0
+    # and P shrinks irreversibly. This floor keeps P alive so the filter
+    # does not become overconfident between ICP corrections.
+    # q_min_pos added to diagonal P[0,0] and P[1,1] each encoder step.
+    # q_min_th  added to P[2,2] each encoder step.
+    # At 31 Hz: 1e-4 m^2/step = ~3.1e-3 m^2/s continuous growth rate.
+    q_min_pos: 1.0e-4    # m^2/step  x,y variance floor
+    q_min_th:  1.0e-5    # rad^2/step  heading variance floor
+
+    # --- IMU-encoder complementary filter ---
+    # IMPORTANT: parameter name in node is 'alpha_cf', not 'imu_alpha'.
+    alpha_cf: 0.4         # weight for IMU gyro (0=encoder only, 1=gyro only)
+    sigma_gyro_sq: 2.5e-5 # (rad/s)^2  IMU angular velocity noise variance
+
+    # --- LiDAR ICP measurement noise ---
+    # Used as fallback when ICP node publishes zero covariance.
+    R_lidar_xy: 0.0025    # (0.05 m)^2
+    R_lidar_th: 9.0e-4    # (0.03 rad)^2
+
+    # --- NEES online computation (requires mocap on same ROS2 network) ---
+    enable_nees: false
+    ground_truth_topic: "/mocap/pose"
+    ground_truth_max_age_sec: 0.10
+
+scan_to_map_icp_node:
+  ros__parameters:
+    # --- ICP parameters ---
+    max_iterations: 50
+    tolerance: 0.001       # m  stop when delta < this
+    max_corr_dist: 0.5     # m  reject outlier pairs beyond this
+    min_inliers: 50        # discard scans with fewer valid point matches
+    min_fitness: 0.45
+    downsample: 2
+    range_min: 0.15
+    range_max: 8.0
+
+    # --- Map ---
+    map_yaml: ""  # set via launch or override
+
+pid_controller:
+  ros__parameters:
+    # --- Gains (validated on hardware) ---
+    Kpv: 0.8
+    Kiv: 0.05
+    Kdv: 0.01
+    Kpw: 1.5
+    Kiw: 0.1
+    Kdw: 0.02
+
+    # --- Saturation ---
+    v_max: 0.306       # m/s  Create 3 safety limit
+    omega_max: 1.9     # rad/s
+
+    # --- Anti-windup ---
+    integral_max_v: 0.5
+    integral_max_w: 1.0
+
+    # --- Rate ---
+    control_rate: 30.0  # Hz
+
+    # --- Odometry topic (EKF pipeline) ---
+    odom_topic: "/ekf/odom"
+
+trajectory_node:
+  ros__parameters:
+    type: "lemniscate"       # "circle" or "lemniscate"
+    circle_radius: 1.0       # m
+    circle_speed: 0.2        # m/s
+    lemniscate_scale: 1.0    # m
+    lemniscate_omega: 0.2    # rad/s
+

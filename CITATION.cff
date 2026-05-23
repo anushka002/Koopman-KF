@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite the accompanying paper."
+title: "Koopman-Enhanced Kalman Filter for Real-Time Differential-Drive Robot Localization: A Multi-Sensor Fusion Approach with Hardware Validation"
+authors:
+  - family-names: "Satav"
+    given-names: "Anushka Gangadhar"
+  - family-names: "Amrutkar"
+    given-names: "Chinmay Ravindra"
+  - family-names: "Rehmani"
+    given-names: "Mehran"
+  - family-names: "Redkar"
+    given-names: "Sangram"
+year: 2026
+repository-code: "https://github.com/anushka002/Koopman-KF"
+url: "https://github.com/anushka002/Koopman-KF"
+preferred-citation:
+  type: article
+  title: "Koopman-Enhanced Kalman Filter for Real-Time Differential-Drive Robot Localization: A Multi-Sensor Fusion Approach with Hardware Validation"
+  authors:
+    - family-names: "Satav"
+      given-names: "Anushka Gangadhar"
+    - family-names: "Amrutkar"
+      given-names: "Chinmay Ravindra"
+    - family-names: "Rehmani"
+      given-names: "Mehran"
+    - family-names: "Redkar"
+      given-names: "Sangram"
+  year: 2026
+  journal: "Submitted manuscript"

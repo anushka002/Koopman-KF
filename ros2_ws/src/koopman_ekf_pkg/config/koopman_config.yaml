@@ -1,0 +1,104 @@
+# ============================================================
+# Koopman-KF Parameters - TurtleBot4
+# All tunable values in one place. Nothing hardcoded in nodes.
+#
+# Created: 2026-04-06
+# Model:   data/models/koopman_model.npz
+#          (K0, K1, K2, Q_z, v1=0.2, omega2=0.5, target_dt=0.032)
+#
+# These parameters mirror the structure of params.yaml for the
+# baseline EKF so both configs are easy to compare side-by-side.
+# ============================================================
+
+koopman_kf_node:
+  ros__parameters:
+    # --- Koopman model ---
+    # Path to the .npz file produced by analysis/scripts/train_koopman_model.py.
+    # Contains: K0, K1, K2, Q_z, v1, omega2, target_dt, N_lifted
+    # Set by launch; may also be overridden with model_path:=/path/to/koopman_model.npz.
+    model_path: ""
+
+    # --- Robot geometry (must match baseline EKF) ---
+    # NOTE: wheel geometry is hardcoded in the node (WHEEL_RADIUS=0.036,
+    # WHEEL_SEP=0.233, TICKS_PER_REV=508.8). These are listed here for
+    # documentation. If you need to change them, edit the node constants.
+
+    # --- Initial pose ---
+    x0: 0.0
+    y0: 0.0
+    theta0: 0.0
+
+    # --- Initial covariance ---
+    # These are the starting P values before any encoder ticks arrive.
+    # Larger values = more uncertainty at startup = filter trusts first ICP more.
+    P0_pos: 0.01     # m^2  - initial x and y variance
+    P0_th:  0.01     # rad^2 - initial heading variance
+
+    # --- IMU-encoder complementary filter ---
+    # The EKF and Koopman-KF use the same complementary-filter weight so
+    # the comparison isolates the prediction-model change.
+    alpha_cf: 0.4    # weight for IMU gyro (0=encoder only, 1=gyro only)
+    # --- LiDAR ICP measurement noise ---
+    # Fallback R used when the ICP node publishes zero covariance.
+    # These match the baseline filter fallback so both filters use the same
+    # measurement noise if ICP publishes an empty covariance.
+    R_lidar_xy: 0.0025    # (0.05 m)^2
+    R_lidar_th: 9.0e-4    # (0.03 rad)^2
+
+    # --- Q_z scaling (process noise in lifted space) ---
+    # The node automatically scales Q_z by (dt_actual / target_dt) each step.
+    # target_dt is loaded from the .npz model (0.032 s = 31.25 Hz).
+    # You do NOT need to set these here - they come from the model file.
+    # Listed for documentation:
+    #   target_dt: 0.032   (loaded from model)
+    #   Q_z:       5x5 matrix (loaded from model, data-driven from residuals)
+
+    # --- OOSM buffer ---
+    # Buffer size is hardcoded in node as OOSM_BUF_SIZE=20.
+    # At 31 Hz and 150ms ICP latency, 20 entries covers 640ms - sufficient.
+    # Increase OOSM_BUF_SIZE in the node source if ICP is slower.
+
+# ============================================================
+# ICP Node (shared with EKF pipeline - same node, same map)
+# ============================================================
+scan_to_map_icp_node:
+  ros__parameters:
+    max_iterations: 50
+    tolerance: 0.001
+    max_corr_dist: 0.5
+    min_inliers: 50
+    min_fitness: 0.45
+    downsample: 2
+    range_min: 0.15
+    range_max: 8.0
+    map_yaml: ""   # MUST SET: same map as EKF
+
+# ============================================================
+# PID Controller (Koopman version subscribes to /koopman_kf/odom)
+# ============================================================
+pid_controller:
+  ros__parameters:
+    Kpv: 0.8
+    Kiv: 0.05
+    Kdv: 0.01
+    Kpw: 1.5
+    Kiw: 0.1
+    Kdw: 0.02
+    v_max: 0.306
+    omega_max: 1.9
+    integral_max_v: 0.5
+    integral_max_w: 1.0
+    control_rate: 30.0
+    # KEY DIFFERENCE from EKF: subscribes to Koopman odometry topic
+    odom_topic: "/koopman_kf/odom"
+
+# ============================================================
+# Trajectory Node (identical for both pipelines)
+# ============================================================
+trajectory_node:
+  ros__parameters:
+    type: "lemniscate"       # "circle" or "lemniscate"
+    circle_radius: 1.0
+    circle_speed: 0.2
+    lemniscate_scale: 1.0
+    lemniscate_omega: 0.2

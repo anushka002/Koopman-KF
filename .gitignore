@@ -1,0 +1,51 @@
+# ROS2 build products
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+
+# External data folder contents
+data/**
+!data/
+!data/README.md
+!data/training/
+!data/training/koopman_input_basis/
+!data/training/koopman_input_basis/.gitkeep
+!data/metrics/
+!data/metrics/aligned/
+!data/metrics/aligned/.gitkeep
+!data/maps/
+!data/maps/.gitkeep
+!data/models/
+!data/models/.gitkeep
+!data/videos/
+!data/videos/.gitkeep
+
+# Generated reproduction outputs
+reproduce/outputs/
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Large experiment artifacts
+*.bag
+*.db3
+*.mcap
+*.npz
+*.npy
+*.pgm
+*.webm
+*.mp4
+
+# Local editor and OS files
+.vscode/
+.idea/
+.codex/
+.codex
+.claude/
+.claude
+.cursor/
+.cursor
+.DS_Store
+Thumbs.db
