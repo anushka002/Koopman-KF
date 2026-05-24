@@ -4,6 +4,8 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 WORKSPACE="$REPO_ROOT/ros2_ws"
 MAP_YAML="${MAP_YAML:-$REPO_ROOT/data/maps/validation_lab_map.yaml}"
+RUN_TRAJECTORY="${RUN_TRAJECTORY:-false}"
+TRAJECTORY_TYPE="${TRAJECTORY_TYPE:-lemniscate}"
 
 echo "Launching baseline EKF localization."
 echo "Workspace: $WORKSPACE"
@@ -27,4 +29,7 @@ source "$WORKSPACE/install/setup.bash"
 
 echo "Running: ros2 launch baseline_ekf_pkg baseline_ekf.launch.py map_yaml:=$MAP_YAML"
 echo "Outputs: ROS topics /ekf/odom, /ekf/pose, /ekf/innovation."
-ros2 launch baseline_ekf_pkg baseline_ekf.launch.py map_yaml:="$MAP_YAML"
+ros2 launch baseline_ekf_pkg baseline_ekf.launch.py \
+  map_yaml:="$MAP_YAML" \
+  run_trajectory:="$RUN_TRAJECTORY" \
+  trajectory_type:="$TRAJECTORY_TYPE"

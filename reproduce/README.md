@@ -27,6 +27,7 @@ MAP_YAML=./data/maps/validation_lab_map.yaml bash ./reproduce/02_run_baseline_ek
 ```
 
 Inputs: built ROS2 workspace and a ROS occupancy-grid YAML/PGM map pair.
+Set `RUN_TRAJECTORY=true` and `TRAJECTORY_TYPE=circle|lemniscate|square` to launch the shared trajectory generator and baseline PID controller.
 
 Outputs: ROS topics `/ekf/odom`, `/ekf/pose`, and `/ekf/innovation`.
 

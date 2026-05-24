@@ -23,8 +23,7 @@ ROS2 topics:
   TF   map -> odom
 
 Notes:
-  - This version adds debug instrumentation only.
-  - EKF math is unchanged.
+  - EKF prediction uses the RK2 unicycle model and Jacobian covariance propagation.
   - NEES is only published when a recent ground-truth pose is available.
 """
 

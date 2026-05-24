@@ -10,5 +10,5 @@ This repository is curated for source-code review and reproducibility. The follo
 | Static occupancy maps | External data folder under `data/maps/` | Environment-specific assets used by the scan-to-map ICP node. |
 | Trained Koopman model | External data folder under `data/models/` | Generated artifact from the training script. |
 | Generated paper figures | Regenerated under `reproduce/outputs/figures/` | Derived artifacts; the paper PDF already contains the figures and the scripts can regenerate them. |
-| Demonstration videos | Hosted video links under `data/videos/youtube_links.md` | Video binaries are large; hosted links are easier for reviewers to access. |
+| Demonstration videos | External data folder under `data/videos/` | Video binaries are large and are not source code. |
 | Legacy scripts and intermediate experiment folders | Not included | Superseded by the public `analysis/` and `reproduce/` scripts. |
